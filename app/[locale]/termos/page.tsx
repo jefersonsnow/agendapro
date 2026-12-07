@@ -1,7 +1,24 @@
 // <title> <meta name="description" content="SEO" /> <Head>
+import type { Metadata } from "next"
 import { Scissors, FileText, ChevronLeft } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    title: "Termos de Uso | AgendarPro",
+    alternates: buildLocalizedAlternates("/termos", locale),
+  }
+}
 
 export default function TermsPage() {
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import prisma from "@/lib/prisma"
 import { routing } from '@/i18n/routing'
 import { redirect } from 'next/navigation'
+import { buildLocalizedAlternates } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -18,7 +19,7 @@ export async function generateMetadata({
   if (!slug) return {};
 
   // Lista de rotas reservadas (segurança extra para o build)
-  const reservedSlugs = ['admin', 'dashboard', 'auth', 'api', 'login', 'register', 'oferta-exclusiva', 'contacto', 'termos', 'privacidade', 'ajuda']
+  const reservedSlugs = ['admin', 'dashboard', 'auth', 'api', 'login', 'register', 'oferta-exclusiva', 'contacto', 'termos', 'privacidade', 'ajuda', 'locais', 'parceiros', 'loja']
   if (reservedSlugs.includes(slug)) {
      return {}
   }
@@ -51,6 +52,7 @@ export async function generateMetadata({
     return {
       title: `${name} | Agendamento Online - AgendarPro`,
       description: `${description.slice(0, 150)}${description.length > 150 ? '...' : ''} | AgendarPro: Sistema de agendamento online para salões e barbearias.`,
+      alternates: buildLocalizedAlternates(`/${slug}`, locale),
       openGraph: {
         title: `${name} | Agendamento Online - AgendarPro`,
         description: description,
@@ -79,7 +81,7 @@ export default async function SalonLayout({
   const slug = resolvedParams?.slug;
   
   if (slug) {
-     const reservedSlugs = ['admin', 'dashboard', 'auth', 'api', 'login', 'register', 'oferta-exclusiva', 'contacto', 'termos', 'privacidade', 'ajuda']
+     const reservedSlugs = ['admin', 'dashboard', 'auth', 'api', 'login', 'register', 'oferta-exclusiva', 'contacto', 'termos', 'privacidade', 'ajuda', 'locais', 'parceiros', 'loja']
      if (!reservedSlugs.includes(slug)) {
        const salon = await prisma.salon.findUnique({
          where: { slug },

@@ -1,8 +1,26 @@
+import type { Metadata } from "next"
 import { Scissors, MapPin, Phone, Mail, Globe, Search, Sparkles, ChevronRight, MessageCircle, Calendar } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import prisma from "@/lib/prisma"
 import { headers } from "next/headers"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    title: "Salões Parceiros | AgendarPro",
+    description: "Descubra os salões de beleza e barbearias parceiras no AgendarPro e marque o seu horário online.",
+    alternates: buildLocalizedAlternates("/parceiros", locale),
+  }
+}
 
 interface Params {
   locale: string

@@ -22,11 +22,26 @@ import {
   MessageCircle,
   Timer
 } from "lucide-react"
+import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { getTranslations } from "next-intl/server"
 import { routing } from "@/i18n/routing"
 import prisma from "@/lib/prisma"
 import { getGlobalConfigCache } from "@/lib/dal"
+import { buildLocalizedAlternates } from "@/lib/seo"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    alternates: buildLocalizedAlternates("/", locale),
+  }
+}
 
 const LOCALES = [
   { code: "pt", label: "Português", flag: "pt" },
@@ -478,7 +493,8 @@ export default async function HomePage({
                 <span className="font-bold text-xl tracking-tight">AgendarPro</span>
               </div>
 
-              <div className="flex items-center gap-6 text-sm text-muted-foreground font-medium">
+              <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground font-medium">
+                <Link href="/locais" className="hover:text-primary transition-colors">Diretório de Salões</Link>
                 <Link href="./termos" className="hover:text-primary transition-colors">{t("footerTerms")}</Link>
                 <Link href="./privacidade" className="hover:text-primary transition-colors">{t("footerPrivacy")}</Link>
                 <Link href="./contacto" className="hover:text-primary transition-colors">{t("footerContact")}</Link>

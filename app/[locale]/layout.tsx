@@ -48,20 +48,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: seo.metaTitle || 'AgendarPro | Melhor Sistema para Salão e Barbearia',
     description: seo.metaDescription || 'O mais completo sistema para salão e software de agendamento online. Controle a sua agenda, comissões e faturação num só lugar.',
     keywords: seo.metaKeywords || 'sistema para salão, software agendamento, agenda online, gestão salão beleza, barbearia',
-    alternates: {
-      canonical: '/',
-      languages: {
-        'pt': '/',
-        'en': '/en',
-        'es': '/es',
-        'fr': '/fr',
-        'it': '/it',
-        'de': '/de',
-        'x-default': '/',
-      },
-    },
     openGraph: {
-      title: seo.metaTitle || 'agendar.pro',
+      title: seo.metaTitle || 'AgendarPro',
       description: seo.metaDescription,
       images: seo.ogImageUrl ? [seo.ogImageUrl] : [],
     },

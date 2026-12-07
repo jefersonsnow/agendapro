@@ -1,8 +1,26 @@
 // <title> <meta name="description" content="SEO" /> <Head>
+import type { Metadata } from "next"
 import { Scissors, Mail, Globe, MapPin, ChevronLeft, SendHorizontal, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { getSupportConfig } from "@/lib/actions/dashboard"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    title: "Contacto | AgendarPro",
+    description: "Fale com a equipa do AgendarPro para dúvidas, suporte e parcerias.",
+    alternates: buildLocalizedAlternates("/contacto", locale),
+  }
+}
 
 export default async function ContactPage() {
    const support = await getSupportConfig()

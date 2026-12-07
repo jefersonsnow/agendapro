@@ -1,6 +1,24 @@
+import type { Metadata } from "next"
 import { ShoppingBag, MessageCircle, ArrowRight, Zap } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    title: "Loja Oficial | AgendarPro",
+    description: "Equipamentos, materiais e soluções oficiais para o seu salão de beleza ou barbearia com o AgendarPro.",
+    alternates: buildLocalizedAlternates("/loja", locale),
+  }
+}
 
 interface Params {
   locale: string

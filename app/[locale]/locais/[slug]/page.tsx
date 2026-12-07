@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound, permanentRedirect } from "next/navigation"
 import prisma from "@/lib/prisma"
 import { Button } from "@/components/ui/button"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
 import PhoneRevealer from "./phone-revealer"
 
 interface Params {
@@ -27,6 +29,7 @@ function extractPostalCodePrefix(address: string): string | null {
 export async function generateMetadata({ params }: { params: Promise<Params> | Params }) {
   const resolvedParams = await Promise.resolve(params)
   const slug = resolvedParams.slug
+  const locale = resolvedParams?.locale || routing.defaultLocale
 
   const lead = await prisma.lead.findUnique({
     where: { slug }
@@ -37,9 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> | P
   return {
     title: `${lead.name} - ${lead.address || lead.city} | AgendarPro`,
     description: `Contactos, telefone, morada e informações para ${lead.name} em ${lead.city || "Portugal"}. Descubra os melhores salões e reserve online no AgendarPro.`,
-    alternates: {
-      canonical: `/locais/${lead.slug}`
-    }
+    alternates: buildLocalizedAlternates(`/locais/${lead.slug}`, locale),
   }
 }
 
@@ -133,7 +134,7 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
               "addressLocality": lead.city || "",
               "addressCountry": "PT"
             },
-            "url": lead.website || `https://agendar.pro/locais/${lead.slug}`
+            "url": lead.website || `https://agendar.napp.pt/locais/${lead.slug}`
           })
         }}
       />

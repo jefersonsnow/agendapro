@@ -1,5 +1,8 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { OfertaExclusivaForm } from "@/components/oferta-exclusiva-form"
+import { routing } from "@/i18n/routing"
+import { buildLocalizedAlternates } from "@/lib/seo"
 import { 
   Sparkles, 
   Youtube, 
@@ -9,9 +12,19 @@ import {
   ArrowUpRight
 } from "lucide-react"
 
-export const metadata = {
-  title: "Oferta Exclusiva - 60 Dias Grátis Plano Premium | AgendarPro",
-  description: "Crie a sua conta de teste de 60 dias grátis no Plano Premium do AgendarPro. Sistema completo de agendamentos online para salões e profissionais da beleza.",
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }> | { locale: string }
+}): Promise<Metadata> {
+  const resolvedParams = await Promise.resolve(params)
+  const locale = resolvedParams?.locale || routing.defaultLocale
+
+  return {
+    title: "Oferta Exclusiva - 60 Dias Grátis Plano Premium | AgendarPro",
+    description: "Crie a sua conta de teste de 60 dias grátis no Plano Premium do AgendarPro. Sistema completo de agendamentos online para salões e profissionais da beleza.",
+    alternates: buildLocalizedAlternates("/oferta-exclusiva", locale),
+  }
 }
 
 export default function OfertaExclusivaPage() {
