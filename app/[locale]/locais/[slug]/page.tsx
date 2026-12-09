@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation"
 import prisma from "@/lib/prisma"
 import { Button } from "@/components/ui/button"
 import { routing } from "@/i18n/routing"
-import { buildLocalizedAlternates } from "@/lib/seo"
+import { buildLocalizedAlternates, localizedPath } from "@/lib/seo"
 import PhoneRevealer from "./phone-revealer"
 
 interface Params {
@@ -98,7 +98,7 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
   // Mensagem personalizada do WhatsApp contendo propaganda do AgendarPro
   const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, "") : ""
   const waNumber = cleanPhone.startsWith("351") ? cleanPhone : "351" + cleanPhone
-  const waMessage = encodeURIComponent(`Olá! Vi o vosso salão no Agendar Napp. Gostaria de agendar um serviço. Sabiam que podem receber marcações automáticas grátis com o AgendarPro? Conheçam aqui: https://agendar.pro`);
+  const waMessage = encodeURIComponent(`Olá! Vi o vosso salão no Agendar Napp. Gostaria de agendar um serviço. Sabiam que podem receber marcações automáticas com 60 dias grátis no AgendarPro? Conheçam aqui: https://agendar.napp.pt/oferta-exclusiva`);
   const waLink = `https://wa.me/${waNumber}?text=${waMessage}`;
 
   const defaultCoverImage = "/agendarpro-ad.webp"
@@ -309,20 +309,34 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
             </div>
           </div>
 
-          {/* Suggest Update / Transparency Banner */}
-          <div className="bg-card/50 backdrop-blur-md p-6 rounded-[2rem] border-2 shadow-sm mb-12 flex items-start gap-4">
-            <AlertCircle className="h-6 w-6 text-orange-600 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <h4 className="text-sm font-black uppercase tracking-widest text-foreground">Sugerir uma atualização</h4>
-              <p className="text-xs text-muted-foreground leading-relaxed font-medium">
-                Esta página serve para facilitar a sua busca por este local usando informações públicas obtidas da internet. Esclarecemos que este estabelecimento não possui, de momento, ligação direta com a nossa plataforma. 
-                <span className="text-foreground font-bold"> Aproveite para indicar a este proprietário o AgendarPro para automatizar a sua agenda grátis!</span>
-              </p>
-              <div className="pt-2">
-                <Link href={`/${locale}/contacto`} className="text-xs font-black uppercase tracking-widest text-primary hover:underline">
-                  Entrar em contacto &rarr;
-                </Link>
+          {/* Owner CTA & Transparency Banner */}
+          <div className="bg-card/50 backdrop-blur-md p-6 md:p-8 rounded-[2rem] border-2 border-primary/20 shadow-sm mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <AlertCircle className="h-6 w-6 text-primary shrink-0 mt-0.5" />
+              <div className="space-y-1.5">
+                <h4 className="text-sm font-black uppercase tracking-widest text-foreground">
+                  É dono deste espaço? Assuma o controlo dos seus agendamentos
+                </h4>
+                <p className="text-xs text-muted-foreground leading-relaxed font-medium">
+                  Esta ficha usa informações públicas para facilitar a busca por {lead.name}. Este estabelecimento ainda não possui ligação direta com a plataforma.{" "}
+                  <span className="text-foreground font-bold">
+                    Ative o AgendarPro com 60 dias grátis no Plano Premium e comece a receber marcações online 24/7.
+                  </span>
+                </p>
               </div>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <Button asChild className="h-12 px-6 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
+                <Link href={localizedPath("/oferta-exclusiva", locale)}>
+                  Ativar 60 Dias Grátis
+                  <ChevronRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-12 px-5 rounded-xl font-black uppercase tracking-widest text-xs border-2">
+                <Link href={localizedPath("/contacto", locale)}>
+                  Sugerir atualização
+                </Link>
+              </Button>
             </div>
           </div>
 
