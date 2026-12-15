@@ -72,7 +72,7 @@ export default async function HomePage({
     // FETCH GLOBAL CONFIG FOR DYNAMIC CONTENT (Safe Raw Query)
     const config = await getGlobalConfigCache().catch(() => null)
     const landingPageData = config?.landing_page ? JSON.parse(config.landing_page) : {}
-    const promoConfig = config?.promotion_config ? JSON.parse(config.promotion_config) : { enabled: false, trial_days: 60, promo_text: "" }
+    const promoConfig = config?.promotion_config ? JSON.parse(config.promotion_config) : { enabled: false, trial_days: 14, promo_text: "" }
     const dynamicHeroTitle1 = landingPageData.heroTitle1 || t("heroTitle1")
     const dynamicHeroTitle2 = landingPageData.heroTitle2 || t("heroTitle2")
     const dynamicHeroDesc = landingPageData.heroDesc || t("heroDesc")
@@ -135,7 +135,7 @@ export default async function HomePage({
           {promoConfig.enabled && (
             <div className="bg-gradient-to-r from-primary via-secondary to-primary bg-[length:200%_auto] animate-gradient-x text-primary-foreground py-2.5 px-4 text-center text-xs font-black uppercase tracking-[0.2em] relative z-50 flex items-center justify-center gap-2 shadow-md">
               <Sparkles className="h-4 w-4 animate-pulse shrink-0" />
-              <span>{promoConfig.promo_text || `Campanha Especial: ${promoConfig.trial_days || 60} Dias de Premium TOTALMENTE GRÁTIS!`}</span>
+              <span>{promoConfig.promo_text || `Campanha Especial: ${promoConfig.trial_days || 14} Dias de Premium TOTALMENTE GRÁTIS!`}</span>
               <span className="hidden sm:inline-flex items-center rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-bold text-white uppercase tracking-widest backdrop-blur-sm ml-2 animate-bounce">
                 Ativo Hoje
               </span>
@@ -367,84 +367,31 @@ export default async function HomePage({
                 <p className="text-xl text-slate-400 max-w-2xl mx-auto font-medium">{t("plansDesc")}</p>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto items-stretch">
-                {/* MINIMO */}
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-[2.5rem] p-10 border border-slate-800 flex flex-col h-full hover:bg-slate-900 transition-all duration-500 group">
-                  <div className="mb-10">
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-4">{t("planFreeLabel")}</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-5xl font-black">{planConfigs.minimo?.price ?? 0}€</span>
-                      <span className="text-slate-500 font-bold">/mês</span>
-                    </div>
-                    <p className="text-slate-400 text-sm mt-4 font-medium">{t("planFreeDesc")}</p>
+              <div className="max-w-2xl mx-auto">
+                {/* PLANO ÚNICO TUDO INCLUÍDO */}
+                <div className="bg-slate-900/70 backdrop-blur-xl rounded-[2.5rem] p-10 md:p-12 border-2 border-primary/50 flex flex-col h-full hover:bg-slate-900 transition-all duration-500 relative group shadow-2xl shadow-primary/20">
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-primary px-6 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl text-white whitespace-nowrap">
+                    PLANO ÚNICO • TUDO INCLUÍDO • 0% COMISSÕES
                   </div>
-                  <div className="h-px bg-slate-800 w-full mb-10" />
-                  <ul className="space-y-4 mb-12 flex-1">
-                    {getPlanItems(planConfigs.minimo).map(([item, ok], i) => (
-                      <li key={i} className={cn("flex items-center gap-4 text-sm font-medium", ok ? "text-slate-200" : "text-slate-600 line-through")}>
-                        <div className={cn("h-5 w-5 rounded-full flex items-center justify-center shrink-0", ok ? "bg-primary/20 text-primary" : "bg-slate-800 text-slate-700")}>
-                          {ok ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                        </div>
-                        {item as string}
-                      </li>
-                    ))}
-                  </ul>
-                  <TrialButton 
-                    plan="minimo" 
-                    isTrialActive={promoConfig.enabled}
-                    className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-primary hover:bg-primary/80 text-white shadow-xl shadow-primary/20 transition-all"
-                  >
-                    {promoConfig.enabled ? "Testar 60 Dias Grátis" : t("planFreeBtn")}
-                  </TrialButton>
-                </div>
-
-                {/* BASIC */}
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-[2.5rem] p-10 border border-slate-800 flex flex-col h-full hover:bg-slate-900 transition-all duration-500 group">
-                  <div className="mb-10">
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-primary mb-4">⚡ BASIC</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-5xl font-black">{planConfigs.basic?.price ?? 19}€</span>
-                      <span className="text-slate-500 font-bold">/mês</span>
+                  <div className="mb-8 text-center">
+                    <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-400 mb-3">💎 AGENDARPRO COMPLETO</p>
+                    <div className="flex items-baseline justify-center gap-2">
+                      <span className="text-6xl font-black">{planConfigs.premium?.price ?? "19,90"}€</span>
+                      <span className="text-slate-400 font-bold text-lg">/mês</span>
                     </div>
-                    <p className="text-slate-400 text-sm mt-4 font-medium">{t("planBasicDesc")}</p>
+                    <p className="text-emerald-400 text-xs font-black uppercase tracking-wider mt-3">
+                      Oferta Fundadores: 14,90€/mês • ou 149€/ano (2 meses grátis)
+                    </p>
+                    <p className="text-slate-400 text-sm mt-3 font-medium">
+                      Sem fidelização, sem taxas escondidas e sem custo extra por profissional.
+                    </p>
                   </div>
-                  <div className="h-px bg-slate-800 w-full mb-10" />
-                  <ul className="space-y-4 mb-12 flex-1">
-                    {getPlanItems(planConfigs.basic).map(([item, ok], i) => (
-                      <li key={i} className={cn("flex items-center gap-4 text-sm font-medium", ok ? "text-slate-200" : "text-slate-600 line-through")}>
-                        <div className={cn("h-5 w-5 rounded-full flex items-center justify-center shrink-0", ok ? "bg-primary/20 text-primary" : "bg-slate-800 text-slate-700")}>
-                          {ok ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
-                        </div>
-                        {item as string}
-                      </li>
-                    ))}
-                  </ul>
-                  <TrialButton 
-                    plan="basic" 
-                    isTrialActive={promoConfig.enabled}
-                    className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-primary hover:bg-primary/80 text-white shadow-xl shadow-primary/20 transition-all"
-                  >
-                    {promoConfig.enabled ? "Testar 60 Dias Grátis" : t("planBasicBtn")}
-                  </TrialButton>
-                </div>
-
-                {/* PREMIUM */}
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-[2.5rem] p-10 border-2 border-primary/40 flex flex-col h-full hover:bg-slate-900 transition-all duration-500 relative group scale-105 shadow-2xl shadow-primary/20">
-                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-primary px-6 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-xl text-white">RECOMENDADO</div>
-                  <div className="mb-10">
-                    <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-400 mb-4">💎 PREMIUM</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-5xl font-black">{planConfigs.premium?.price ?? 49}€</span>
-                      <span className="text-slate-500 font-bold">/mês</span>
-                    </div>
-                    <p className="text-slate-400 text-sm mt-4 font-medium">{t("planPremiumDesc")}</p>
-                  </div>
-                  <div className="h-px bg-slate-800 w-full mb-10" />
-                  <ul className="space-y-4 mb-12 flex-1">
+                  <div className="h-px bg-slate-800 w-full mb-8" />
+                  <ul className="grid sm:grid-cols-2 gap-4 mb-10 flex-1">
                     {getPlanItems(planConfigs.premium).map(([item, ok], i) => (
-                      <li key={i} className={cn("flex items-center gap-4 text-sm font-medium", ok ? "text-slate-200" : "text-slate-600 line-through")}>
-                        <div className={cn("h-5 w-5 rounded-full flex items-center justify-center shrink-0", ok ? "bg-cyan-500/20 text-cyan-400" : "bg-slate-800 text-slate-700")}>
-                          {ok ? <CheckCircle className="h-3 w-3" /> : <X className="h-3 w-3" />}
+                      <li key={i} className="flex items-center gap-3 text-sm font-medium text-slate-200">
+                        <div className="h-5 w-5 rounded-full flex items-center justify-center shrink-0 bg-cyan-500/20 text-cyan-400">
+                          <CheckCircle className="h-3 w-3" />
                         </div>
                         {item as string}
                       </li>
@@ -456,7 +403,7 @@ export default async function HomePage({
                     className="w-full h-14 rounded-2xl font-black uppercase tracking-widest bg-gradient-to-r from-cyan-600 to-primary hover:from-cyan-500 hover:to-primary/80 text-white shadow-xl shadow-cyan-500/20 transition-all"
                   >
                     <Sparkles className="mr-2 h-5 w-5" />
-                    {promoConfig.enabled ? "Testar 60 Dias Grátis" : t("planPremiumBtn")}
+                    {promoConfig.enabled ? `Testar ${promoConfig.trial_days || 14} Dias Grátis` : t("planPremiumBtn")}
                   </TrialButton>
                 </div>
               </div>

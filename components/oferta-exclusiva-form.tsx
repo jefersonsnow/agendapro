@@ -84,7 +84,7 @@ export function OfertaExclusivaForm() {
         if (typeof window !== "undefined" && (window as any).fbq) {
           try {
             (window as any).fbq('track', 'Lead', {
-              content_name: 'Oferta Exclusiva Premium 60 Dias',
+              content_name: 'Oferta Exclusiva Premium 14 Dias',
               status: 'registered'
             })
           } catch (e) {
@@ -132,7 +132,7 @@ export function OfertaExclusivaForm() {
         </h3>
         <p className="text-slate-300 text-base leading-relaxed mb-6">
           Enviámos um e-mail de ativação para <strong className="text-primary font-bold">{userEmail}</strong>. 
-          Basta clicar no link para libertar os seus <span className="font-bold text-white">60 Dias Grátis do Plano Premium</span>.
+          Basta clicar no link para libertar os seus <span className="font-bold text-white">14 Dias Grátis do Plano Premium</span>.
         </p>
         <div className="p-4 bg-slate-800/80 rounded-2xl border border-slate-700/60 mb-6 text-left text-sm text-slate-300 space-y-2">
           <div className="flex items-center gap-2 text-primary font-bold uppercase tracking-wider text-xs">
@@ -160,7 +160,7 @@ export function OfertaExclusivaForm() {
       
       <div className="flex items-center gap-2 mb-3">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary/20 text-white border border-primary/30 uppercase tracking-widest">
-          <Sparkles className="h-3.5 w-3.5" /> Oferta Exclusiva 60 Dias
+          <Sparkles className="h-3.5 w-3.5" /> Oferta Exclusiva 14 Dias
         </span>
       </div>
 
@@ -168,7 +168,7 @@ export function OfertaExclusivaForm() {
         Crie a sua Conta Premium Grátis
       </h3>
       <p className="text-slate-400 text-sm mb-8 font-medium">
-        Acesso total a todas as funcionalidades por 60 dias. Sem cartão de crédito.
+        Acesso total a todas as funcionalidades por 14 dias. Sem cartão de crédito.
       </p>
 
       <Form {...form}>

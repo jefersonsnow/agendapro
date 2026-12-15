@@ -98,7 +98,7 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
   // Mensagem personalizada do WhatsApp contendo propaganda do AgendarPro
   const cleanPhone = lead.phone ? lead.phone.replace(/[^0-9]/g, "") : ""
   const waNumber = cleanPhone.startsWith("351") ? cleanPhone : "351" + cleanPhone
-  const waMessage = encodeURIComponent(`Olá! Vi o vosso salão no Agendar Napp. Gostaria de agendar um serviço. Sabiam que podem receber marcações automáticas com 60 dias grátis no AgendarPro? Conheçam aqui: https://agendar.napp.pt/oferta-exclusiva`);
+  const waMessage = encodeURIComponent(`Olá! Vi o vosso salão no Agendar Napp. Gostaria de agendar um serviço. Sabiam que podem receber marcações automáticas com 14 dias grátis no AgendarPro? Conheçam aqui: https://agendar.napp.pt/oferta-exclusiva`);
   const waLink = `https://wa.me/${waNumber}?text=${waMessage}`;
 
   const defaultCoverImage = "/agendarpro-ad.webp"
@@ -320,7 +320,7 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
                 <p className="text-xs text-muted-foreground leading-relaxed font-medium">
                   Esta ficha usa informações públicas para facilitar a busca por {lead.name}. Este estabelecimento ainda não possui ligação direta com a plataforma.{" "}
                   <span className="text-foreground font-bold">
-                    Ative o AgendarPro com 60 dias grátis no Plano Premium e comece a receber marcações online 24/7.
+                    Ative o AgendarPro com 14 dias grátis no Plano Premium e comece a receber marcações online 24/7.
                   </span>
                 </p>
               </div>
@@ -328,7 +328,7 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Button asChild className="h-12 px-6 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
                 <Link href={localizedPath("/oferta-exclusiva", locale)}>
-                  Ativar 60 Dias Grátis
+                  Ativar 14 Dias Grátis
                   <ChevronRight className="ml-1.5 h-4 w-4" />
                 </Link>
               </Button>

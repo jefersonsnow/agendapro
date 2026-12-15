@@ -21,8 +21,8 @@ export async function generateMetadata({
   const locale = resolvedParams?.locale || routing.defaultLocale
 
   return {
-    title: "Oferta Exclusiva - 60 Dias Grátis Plano Premium | AgendarPro",
-    description: "Crie a sua conta de teste de 60 dias grátis no Plano Premium do AgendarPro. Sistema completo de agendamentos online para salões e profissionais da beleza.",
+    title: "Oferta Exclusiva - 14 Dias Grátis Plano Premium | AgendarPro",
+    description: "Crie a sua conta de teste de 14 dias grátis no Plano Premium do AgendarPro. Sistema completo de agendamentos online para salões e profissionais da beleza.",
     alternates: buildLocalizedAlternates("/oferta-exclusiva", locale),
   }
 }

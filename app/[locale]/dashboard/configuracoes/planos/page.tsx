@@ -52,11 +52,11 @@ export default function PlansPage() {
   const currentPlan = salon?.plan || "minimo"
   const isTrial = salon?.status === "trial"
 
-  // Sincronizar com a Home Page (Dados dinâmicos do CMS) com proteção total
+  // Sincronizar com a Home Page (Plano Único Tudo Incluído)
   const defaultPlans = {
     minimo: { price: 0, appointments_per_month: 50, staff: 1, clients: 100, services: 3, qr_code: false, logo: false, cover: false, reports: false, commissions: false, professional_export: false },
-    basic: { price: "9.90", appointments_per_month: -1, staff: 5, clients: 500, services: 20, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true },
-    premium: { price: "24.90", appointments_per_month: -1, staff: -1, clients: -1, services: -1, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true }
+    basic: { price: "19.90", appointments_per_month: -1, staff: -1, clients: -1, services: -1, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true },
+    premium: { price: "19.90", appointments_per_month: -1, staff: -1, clients: -1, services: -1, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true }
   }
 
   const planConfigs = {
@@ -67,10 +67,11 @@ export default function PlansPage() {
 
   const getPlanItems = (p: any) => [
     [p.appointments_per_month === -1 ? "Agendamentos ilimitados" : `${p.appointments_per_month} agendamentos/mês`, true],
-    [p.staff === -1 ? "Profissionais ilimitados" : p.staff === 1 ? "1 Profissional" : `Até ${p.staff} Profissionais`, true],
-    [p.clients === -1 ? "Clientes ilimitados" : `Até ${p.clients} Clientes`, true],
+    [p.staff === -1 ? "Profissionais ilimitados (sem taxa extra)" : p.staff === 1 ? "1 Profissional" : `Até ${p.staff} Profissionais`, true],
+    [p.clients === -1 ? "Clientes ilimitados (0% comissões)" : `Até ${p.clients} Clientes`, true],
     [p.services === -1 ? "Serviços ilimitados" : `Até ${p.services} Serviços`, true],
-    ["Página de reservas online", true],
+    ["Página de reservas online 24/7", true],
+    ["Lembrete WhatsApp 1-clique na agenda", true],
     ["QR Code de reserva", p.qr_code],
     ["Logótipo + Capa", p.logo || p.cover],
     ["Relatórios de BI", p.reports],
@@ -80,41 +81,20 @@ export default function PlansPage() {
 
   const PLANS = [
     {
-      id: "minimo",
-      name: "Mínimo",
-      price: `${planConfigs.minimo?.price ?? 0}€`,
-      desc: "Ideal para quem está a começar sozinho.",
-      color: "bg-slate-500",
-      features: getPlanItems(planConfigs.minimo),
-    },
-    {
-      id: "basic",
-      name: "Basic",
-      price: `${planConfigs.basic?.price ?? "9.90"}€`,
-      desc: "Para pequenos salões e estúdios em crescimento.",
-      color: "bg-primary",
-      features: getPlanItems(planConfigs.basic),
-    },
-    {
        id: "premium",
-       name: "Premium",
-       price: `${planConfigs.premium?.price ?? "24.90"}€`,
-       desc: "A solução total para dominar o seu mercado local.",
+       name: "Plano Único Completo",
+       price: `${planConfigs.premium?.price ?? "19.90"}€`,
+       desc: "Tudo incluído, 0% comissões e profissionais ilimitados. Sem fidelização.",
        featured: true,
        color: "bg-slate-950",
        features: getPlanItems(planConfigs.premium),
     }
   ]
 
-  // Mostramos apenas as opções de UPGRADE ou TODOS os planos se estiver em Trial.
+  // Plano Único: sempre disponível para ativação/upgrade se estiver em Trial ou plano legado
   const upgradeOptions = PLANS.filter(p => {
-    if (isTrial) {
-      // Em Trial, permitimos assinar os planos pagos (basic e premium)
-      return p.id !== "minimo"
-    }
-    if (currentPlan === "minimo") return p.id !== "minimo"
-    if (currentPlan === "basic") return p.id === "premium"
-    return false
+    if (isTrial) return true
+    return currentPlan !== "premium"
   })
 
   return (

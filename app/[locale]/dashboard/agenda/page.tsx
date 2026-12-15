@@ -49,6 +49,7 @@ import {
   BellRing,
   Coffee,
   ChevronsUpDown,
+  MessageCircle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslations, useLocale } from "next-intl"
@@ -1559,6 +1560,29 @@ export default function AgendaPage() {
                 </div>
 
                 <div className="flex flex-col gap-2 pt-4">
+                  {selectedAppointment && !selectedAppointment.is_break && (() => {
+                    const clientObj = clients.find((c) => c.id === formData.client_id) || selectedAppointment.client
+                    const rawPhone = (clientObj as any)?.phone || ""
+                    const digits = String(rawPhone).replace(/\D/g, "")
+                    if (!digits) return null
+                    const waPhone = digits.length === 9 ? `351${digits}` : digits
+                    const srvObj = services.find((s) => s.id === formData.service_id) || selectedAppointment.service
+                    const stfObj = staff.find((s) => s.id === formData.staff_id) || selectedAppointment.staff
+                    const dtLabel = formData.date ? formData.date.split("-").reverse().join("/") : ""
+                    const msg = `Olá ${(clientObj as any)?.name || ""}! Lembrete do seu agendamento de ${srvObj?.name || "serviço"} no dia ${dtLabel} às ${formData.time}${stfObj?.name ? ` com ${stfObj.name}` : ""}. Caso precise reagendar, avise-nos por aqui. Até breve!`
+                    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+                    return (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Enviar Lembrete WhatsApp
+                      </a>
+                    )
+                  })()}
                   <div className="flex gap-2">
                     <Button
                       type="submit"
