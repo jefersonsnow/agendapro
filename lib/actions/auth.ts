@@ -127,7 +127,7 @@ export async function signUpWithDetails(formData: any) {
               Obrigado por se registar no AgendarPro! Para ativar o seu período de teste gratuito de <strong>${promo.trial_days || 14} dias</strong> para o salão <strong>${salonName}</strong>, por favor clique no botão de ativação abaixo:
             </p>
             <div style="text-align: center; margin: 35px 0;">
-              <a href="${confirmLink}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 16px; display: inline-block; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);">ACTIVER CONTA AGORA</a>
+              <a href="${confirmLink}" style="background: #0d9488; color: white; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: bold; font-size: 16px; display: inline-block; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);">ATIVAR CONTA AGORA</a>
             </div>
             <p style="font-size: 14px; color: #777; line-height: 1.6;">
               Se o botão acima não funcionar, copie e cole o seguinte link no seu browser:<br/>
