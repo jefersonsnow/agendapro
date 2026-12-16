@@ -17,12 +17,14 @@ export async function middleware(req: NextRequest) {
     return new NextResponse('Bad Request', { status: 400 })
   }
 
-  // Obter o token
+  // Obter o token (usa cookie __Secure- somente quando a requisição chega em HTTPS real)
+  const isHttps =
+    req.nextUrl.protocol === "https:" ||
+    req.headers.get("x-forwarded-proto") === "https"
   const token = await getToken({ 
     req, 
     secret: process.env.AUTH_SECRET,
-    // Em produção com HTTPS, o NextAuth prefixa o cookie com __Secure-
-    secureCookie: process.env.NODE_ENV === "production"
+    secureCookie: isHttps
   })
   
   const isAuth = !!token

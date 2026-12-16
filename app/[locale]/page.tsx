@@ -242,7 +242,8 @@ export default async function HomePage({
                 </h1>
 
                 <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-5 leading-relaxed font-medium animate-in fade-in slide-in-from-bottom-5 duration-1000 transform-gpu">
-                  {dynamicHeroDesc} <span className="text-foreground font-bold underline decoration-primary/30 underline-offset-4">{t("heroDescStrong")}</span>
+                  {dynamicHeroDesc}
+                  <span className="block mt-3 text-foreground font-bold underline decoration-primary/30 underline-offset-4">{t("heroDescStrong")}</span>
                 </p>
 
                 {!promoConfig.enabled && (
