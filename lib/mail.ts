@@ -14,8 +14,10 @@ const transporter = nodemailer.createTransport({
 
 export async function sendMail({ to, subject, html }: { to: string; subject: string; html: string }) {
   try {
+    const fromEmail = process.env.SMTP_FROM || "contato@napp.pt";
     const info = await transporter.sendMail({
-      from: `"AgendarPro" <${process.env.SMTP_USER}>`,
+      from: `"AgendarPro" <${fromEmail}>`,
+      replyTo: fromEmail,
       to,
       subject,
       html,
