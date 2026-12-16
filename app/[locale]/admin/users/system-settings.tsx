@@ -25,6 +25,18 @@ export function SystemSettings() {
        basic: { price: 19, appointments_per_month: -1, staff: 5, clients: 500, services: 20, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true },
        premium: { price: 19.9, appointments_per_month: -1, staff: -1, clients: -1, services: -1, qr_code: true, logo: true, cover: true, reports: true, commissions: true, professional_export: true }
     },
+    mbway_offers: {
+       enabled: true,
+       mbway_phone: "351910664744",
+       setup_enabled: true,
+       setup_price: 19.99,
+       setup_title: "Setup Expresso em 24h",
+       setup_desc: "Nós configuramos tudo por si (serviços, equipa, horários e página online) + 1º mês incluído. Pagamento único por MB Way.",
+       annual_enabled: true,
+       annual_price: 149,
+       annual_title: "Plano Anual (2 Meses Grátis)",
+       annual_desc: "12 meses completos tudo incluído, sem mensalidades e sem comissões. Pagamento direto por MB Way."
+    },
     stripe_configs: { secretKey: "", publishableKey: "", webhookSecret: "", productMinimoId: "", productBasicId: "", productPremiumId: "" },
     kiwify_configs: { webhookSecret: "", productBasicId: "", productPremiumId: "" },
     sales_page_config: { headline: "", subheadline: "", videoUrl: "", timerDate: "", fbPixel: "", googlePixel: "" },
@@ -62,6 +74,20 @@ export function SystemSettings() {
         basic: { ...defaultPlans.basic, ...(dbPlans.basic || {}) },
         premium: { ...defaultPlans.premium, ...(dbPlans.premium || {}) }
       }
+
+      const defaultMbway = {
+        enabled: true,
+        mbway_phone: "351910664744",
+        setup_enabled: true,
+        setup_price: 19.99,
+        setup_title: "Setup Expresso em 24h",
+        setup_desc: "Nós configuramos tudo por si (serviços, equipa, horários e página online) + 1º mês incluído. Pagamento único por MB Way.",
+        annual_enabled: true,
+        annual_price: 149,
+        annual_title: "Plano Anual (2 Meses Grátis)",
+        annual_desc: "12 meses completos tudo incluído, sem mensalidades e sem comissões. Pagamento direto por MB Way."
+      }
+      const mergedMbway = { ...defaultMbway, ...(lp.mbway_offers || {}) }
       
       setConfig({
         landing_page: {
@@ -74,6 +100,7 @@ export function SystemSettings() {
           plansDesc: lp.plansDesc || "",
         },
         plans: mergedPlans,
+        mbway_offers: mergedMbway,
         kiwify_configs: {
           webhookSecret: kw.webhookSecret || "",
           productBasicId: kw.productBasicId || "",
@@ -111,10 +138,14 @@ export function SystemSettings() {
   async function handleSave() {
     setSaving(true)
     try {
-      // Unir planos na landing_page para persistência
+      // Unir planos e ofertas MB Way na landing_page para persistência
       const dataToSave = {
          ...config,
-         landing_page: { ...config.landing_page, plans: config.plans }
+         landing_page: {
+           ...config.landing_page,
+           plans: config.plans,
+           mbway_offers: config.mbway_offers,
+         }
       }
       await updateGlobalConfig(dataToSave)
       toast.success("Configurações do Core (Planos + CMS) atualizadas!")
@@ -256,6 +287,119 @@ export function SystemSettings() {
                    </div>
 
                    <PlanEditor planKey={activePlanTab} label={activePlanTab.toUpperCase()} />
+                </div>
+
+                {/* OFERTAS DIRETAS MB WAY (SETUP EXPRESSO + PLANO ANUAL) */}
+                <div className="pt-6 border-t space-y-4">
+                   <div className="flex items-center justify-between">
+                      <div>
+                         <h4 className="text-xs font-black uppercase tracking-widest text-emerald-600">
+                            Ofertas Diretas MB Way (Site + Painel do Cliente)
+                         </h4>
+                         <p className="text-[11px] text-muted-foreground">
+                            Altere o valor do Setup Expresso ou Plano Anual aqui a qualquer momento (ex: após os 10 primeiros clientes).
+                         </p>
+                      </div>
+                      <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                         <input
+                            type="checkbox"
+                            checked={config.mbway_offers?.enabled ?? true}
+                            onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, enabled: e.target.checked } })}
+                            className="h-4 w-4 accent-emerald-600"
+                         />
+                         Ativo
+                      </label>
+                   </div>
+
+                   <div className="space-y-1">
+                      <Label className="text-[10px] font-black uppercase opacity-50">Telemóvel WhatsApp / MB Way (com indicativo, ex: 351910664744)</Label>
+                      <Input
+                         value={config.mbway_offers?.mbway_phone || ""}
+                         onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, mbway_phone: e.target.value.replace(/\D/g, "") } })}
+                         className="h-10 border-2 rounded-xl font-mono text-xs"
+                         placeholder="351910664744"
+                      />
+                   </div>
+
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-2xl border-2 border-emerald-500/20 bg-emerald-500/5 space-y-3">
+                         <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-black uppercase text-emerald-700">Setup Expresso (MB Way)</span>
+                            <input
+                               type="checkbox"
+                               checked={config.mbway_offers?.setup_enabled ?? true}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, setup_enabled: e.target.checked } })}
+                               className="h-4 w-4 accent-emerald-600"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Preço Único (€)</Label>
+                            <Input
+                               type="number"
+                               step="0.01"
+                               value={config.mbway_offers?.setup_price ?? 19.99}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, setup_price: Number(e.target.value) } })}
+                               className="h-10 border-2 rounded-xl"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Título</Label>
+                            <Input
+                               value={config.mbway_offers?.setup_title || ""}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, setup_title: e.target.value } })}
+                               className="h-10 border-2 rounded-xl text-xs"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Descrição</Label>
+                            <Textarea
+                               rows={2}
+                               value={config.mbway_offers?.setup_desc || ""}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, setup_desc: e.target.value } })}
+                               className="border-2 rounded-xl text-xs"
+                            />
+                         </div>
+                      </div>
+
+                      <div className="p-4 rounded-2xl border-2 border-amber-500/20 bg-amber-500/5 space-y-3">
+                         <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-black uppercase text-amber-700">Plano Anual (MB Way)</span>
+                            <input
+                               type="checkbox"
+                               checked={config.mbway_offers?.annual_enabled ?? true}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, annual_enabled: e.target.checked } })}
+                               className="h-4 w-4 accent-amber-600"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Preço Anual (€)</Label>
+                            <Input
+                               type="number"
+                               step="0.01"
+                               value={config.mbway_offers?.annual_price ?? 149}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, annual_price: Number(e.target.value) } })}
+                               className="h-10 border-2 rounded-xl"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Título</Label>
+                            <Input
+                               value={config.mbway_offers?.annual_title || ""}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, annual_title: e.target.value } })}
+                               className="h-10 border-2 rounded-xl text-xs"
+                            />
+                         </div>
+                         <div className="space-y-1">
+                            <Label className="text-[10px] font-black uppercase opacity-50">Descrição</Label>
+                            <Textarea
+                               rows={2}
+                               value={config.mbway_offers?.annual_desc || ""}
+                               onChange={(e) => setConfig({ ...config, mbway_offers: { ...config.mbway_offers, annual_desc: e.target.value } })}
+                               className="border-2 rounded-xl text-xs"
+                            />
+                         </div>
+                      </div>
+                   </div>
                 </div>
              </CardContent>
            </Card>

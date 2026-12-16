@@ -42,11 +42,24 @@ export async function createCheckoutSession(planId: "minimo" | "basic" | "premiu
 
     const stripe = new Stripe(secretKey)
 
-    // 2. Determinar a URL base
+    // 2. Determinar a URL base e o preço dinâmico do plano
     const headersList = await headers()
     const host = headersList.get("host")
     const protocol = host?.includes("localhost") ? "http" : "https"
     const baseUrl = `${protocol}://${host}`
+
+    let dynamicValor = planId === "minimo" ? "19" : planId === "basic" ? "19.90" : "19.90"
+    if (globalConfig?.landing_page) {
+      try {
+        const lp = typeof globalConfig.landing_page === "string"
+          ? JSON.parse(globalConfig.landing_page)
+          : globalConfig.landing_page
+        const configuredPrice = lp?.plans?.[planId]?.price
+        if (configuredPrice !== undefined && configuredPrice !== null && configuredPrice !== "") {
+          dynamicValor = String(configuredPrice)
+        }
+      } catch {}
+    }
 
     // 3. Criar a sessão
     const checkoutSession = await stripe.checkout.sessions.create({
@@ -58,10 +71,11 @@ export async function createCheckoutSession(planId: "minimo" | "basic" | "premiu
         },
       ],
       mode: "subscription",
+      allow_promotion_codes: true,
       tax_id_collection: {
         enabled: true,
       },
-      success_url: `${baseUrl}/pagamento-sucesso?valor=${planId === 'minimo' ? '19' : planId === 'basic' ? '29' : '39'}`,
+      success_url: `${baseUrl}/pagamento-sucesso?valor=${encodeURIComponent(dynamicValor)}`,
       cancel_url: `${baseUrl}/dashboard/configuracoes/planos?canceled=true`,
       metadata: {
         userId: session.user.id,

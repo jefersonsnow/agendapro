@@ -602,12 +602,14 @@ export async function getSalon() {
       };
     }
 
-    // Processar dynamic plans
+    // Processar dynamic plans e ofertas MB Way
     let dynamicPlans = null
+    let mbwayOffers = null
     if (config?.landing_page) {
        try {
           const lp = JSON.parse(config.landing_page)
           dynamicPlans = lp.plans || null
+          mbwayOffers = lp.mbway_offers || null
        } catch(e) {
           console.error("Erro parse landing_page config:", e)
        }
@@ -616,7 +618,8 @@ export async function getSalon() {
 
     return JSON.parse(JSON.stringify({
        ...salonData,
-       dynamicPlans
+       dynamicPlans,
+       mbwayOffers
     }))
   } catch (error: any) {
     console.error("ERRO CRÍTICO EM getSalon:", error.message || error)

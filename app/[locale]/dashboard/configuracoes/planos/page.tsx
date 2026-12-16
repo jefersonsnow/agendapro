@@ -97,6 +97,23 @@ export default function PlansPage() {
     return currentPlan !== "premium"
   })
 
+  const mbwayOffers = {
+    enabled: true,
+    mbway_phone: support?.whatsappNumber || "351910664744",
+    setup_enabled: true,
+    setup_price: 19.99,
+    setup_title: "Setup Expresso em 24h",
+    setup_desc: "Nós configuramos tudo por si (serviços, equipa, horários e página online) + 1º mês incluído. Pagamento único por MB Way.",
+    annual_enabled: true,
+    annual_price: 149,
+    annual_title: "Plano Anual (2 Meses Grátis)",
+    annual_desc: "12 meses completos tudo incluído, sem mensalidades e sem comissões. Pagamento direto por MB Way.",
+    ...(salon?.mbwayOffers || {}),
+  }
+  const mbwayDigits = String(mbwayOffers.mbway_phone || support?.whatsappNumber || "351910664744").replace(/\D/g, "")
+  const fmtEur = (val: any) => Number(val ?? 0).toFixed(2).replace(".", ",").replace(",00", "")
+  const salonTag = salon?.name ? `${salon.name}${salon?.slug ? ` (${salon.slug})` : ""}` : "o meu salão"
+
   return (
     <div className="max-w-6xl mx-auto pb-20 px-4">
       <div className="text-center space-y-4 mb-16 pt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -228,6 +245,64 @@ export default function PlansPage() {
             </Card>
          ))}
       </div>
+
+      {/* OFERTAS DIRETAS POR MB WAY (CONFIGURÁVEIS NA CENTRAL CORE) */}
+      {mbwayOffers.enabled && (mbwayOffers.setup_enabled || mbwayOffers.annual_enabled) && (
+        <div className="mt-14 max-w-4xl mx-auto">
+           <div className="text-center mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-black uppercase tracking-widest">
+                 Ativação Direta por MB Way (Sem Cartão)
+              </span>
+           </div>
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {mbwayOffers.setup_enabled && (
+                <Card className="rounded-[2rem] border-2 border-emerald-500/30 bg-emerald-500/5 flex flex-col justify-between p-6 space-y-5">
+                   <div className="space-y-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600">⚡ Ativação Rápida • MB Way</span>
+                      <h3 className="text-2xl font-black">{mbwayOffers.setup_title}</h3>
+                      <div className="flex items-baseline gap-2">
+                         <span className="text-4xl font-black text-emerald-600">{fmtEur(mbwayOffers.setup_price)}€</span>
+                         <span className="text-xs font-bold uppercase text-muted-foreground">pagamento único</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{mbwayOffers.setup_desc}</p>
+                   </div>
+                   <Button asChild className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black uppercase tracking-widest text-xs">
+                      <a
+                        href={`https://wa.me/${mbwayDigits}?text=${encodeURIComponent(`Olá! Sou do salão ${salonTag} e quero solicitar o ${mbwayOffers.setup_title} (${fmtEur(mbwayOffers.setup_price)}€ por MB Way).`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                         <MessageSquare className="mr-2 h-4 w-4" /> Solicitar Setup via MB Way
+                      </a>
+                   </Button>
+                </Card>
+              )}
+
+              {mbwayOffers.annual_enabled && (
+                <Card className="rounded-[2rem] border-2 border-amber-500/30 bg-amber-500/5 flex flex-col justify-between p-6 space-y-5">
+                   <div className="space-y-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-amber-600">👑 Poupança Anual • MB Way</span>
+                      <h3 className="text-2xl font-black">{mbwayOffers.annual_title}</h3>
+                      <div className="flex items-baseline gap-2">
+                         <span className="text-4xl font-black text-amber-600">{fmtEur(mbwayOffers.annual_price)}€</span>
+                         <span className="text-xs font-bold uppercase text-muted-foreground">/ ano</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{mbwayOffers.annual_desc}</p>
+                   </div>
+                   <Button asChild className="w-full h-12 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase tracking-widest text-xs">
+                      <a
+                        href={`https://wa.me/${mbwayDigits}?text=${encodeURIComponent(`Olá! Sou do salão ${salonTag} e quero ativar o ${mbwayOffers.annual_title} (${fmtEur(mbwayOffers.annual_price)}€/ano por MB Way).`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                         <MessageSquare className="mr-2 h-4 w-4" /> Ativar Plano Anual via MB Way
+                      </a>
+                   </Button>
+                </Card>
+              )}
+           </div>
+        </div>
+      )}
 
       {/* Footer / FAQ Secção Expressa */}
       <div className="mt-32 p-12 rounded-[3.5rem] bg-gradient-to-br from-slate-900 to-black text-white relative overflow-hidden border-4 border-amber-400/20 group animate-in slide-in-from-bottom-10 duration-1000">

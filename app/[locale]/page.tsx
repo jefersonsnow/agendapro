@@ -79,8 +79,24 @@ export default async function HomePage({
     const dynamicFeaturesTitle = landingPageData.featuresTitle || t("featuresTitle")
     const dynamicPlansTitle = landingPageData.plansTitle || t("plansTitle")
     const dynamicPriceMinimo = landingPageData.plans?.minimo?.price ?? 19
-    const dynamicPriceBasic = landingPageData.plans?.basic?.price ?? (landingPageData.priceBasic || "29")
-    const dynamicPricePremium = landingPageData.plans?.premium?.price ?? (landingPageData.pricePremium || "39")
+    const dynamicPriceBasic = landingPageData.plans?.basic?.price ?? (landingPageData.priceBasic || "19.90")
+    const dynamicPricePremium = landingPageData.plans?.premium?.price ?? (landingPageData.pricePremium || "19.90")
+
+    const mbwayOffers = {
+      enabled: true,
+      mbway_phone: "351910664744",
+      setup_enabled: true,
+      setup_price: 19.99,
+      setup_title: "Setup Expresso em 24h",
+      setup_desc: "Nós configuramos tudo por si (serviços, equipa, horários e página online) + 1º mês incluído. Pagamento único por MB Way.",
+      annual_enabled: true,
+      annual_price: 149,
+      annual_title: "Plano Anual (2 Meses Grátis)",
+      annual_desc: "12 meses completos tudo incluído, sem mensalidades e sem comissões. Pagamento direto por MB Way.",
+      ...(landingPageData.mbway_offers || {}),
+    }
+    const mbwayDigits = String(mbwayOffers.mbway_phone || "351910664744").replace(/\D/g, "")
+    const fmtEur = (val: any) => Number(val ?? 0).toFixed(2).replace(".", ",").replace(",00", "")
 
     const planConfigs = {
       minimo: { 
@@ -408,6 +424,60 @@ export default async function HomePage({
                   </TrialButton>
                 </div>
               </div>
+
+              {mbwayOffers.enabled && (mbwayOffers.setup_enabled || mbwayOffers.annual_enabled) && (
+                <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-10">
+                  {mbwayOffers.setup_enabled && (
+                    <div className="bg-slate-900/70 backdrop-blur-xl rounded-3xl p-8 border border-emerald-500/30 flex flex-col justify-between gap-6 hover:border-emerald-400/60 transition-all">
+                      <div>
+                        <span className="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-4">
+                          ⚡ ATIVAÇÃO RÁPIDA • MB WAY
+                        </span>
+                        <h3 className="text-2xl font-black text-white mb-2">{mbwayOffers.setup_title}</h3>
+                        <div className="flex items-baseline gap-2 mb-3">
+                          <span className="text-4xl font-black text-emerald-400">{fmtEur(mbwayOffers.setup_price)}€</span>
+                          <span className="text-xs font-bold uppercase text-slate-400">pagamento único</span>
+                        </div>
+                        <p className="text-sm text-slate-300 leading-relaxed">{mbwayOffers.setup_desc}</p>
+                      </div>
+                      <a
+                        href={`https://wa.me/${mbwayDigits}?text=${encodeURIComponent(`Olá! Quero solicitar o ${mbwayOffers.setup_title} (${fmtEur(mbwayOffers.setup_price)}€ por MB Way) no AgendarPro.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Solicitar Setup por MB Way
+                      </a>
+                    </div>
+                  )}
+
+                  {mbwayOffers.annual_enabled && (
+                    <div className="bg-slate-900/70 backdrop-blur-xl rounded-3xl p-8 border border-amber-500/30 flex flex-col justify-between gap-6 hover:border-amber-400/60 transition-all">
+                      <div>
+                        <span className="inline-block text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-4">
+                          👑 MELHOR POUPANÇA • MB WAY
+                        </span>
+                        <h3 className="text-2xl font-black text-white mb-2">{mbwayOffers.annual_title}</h3>
+                        <div className="flex items-baseline gap-2 mb-3">
+                          <span className="text-4xl font-black text-amber-400">{fmtEur(mbwayOffers.annual_price)}€</span>
+                          <span className="text-xs font-bold uppercase text-slate-400">/ ano</span>
+                        </div>
+                        <p className="text-sm text-slate-300 leading-relaxed">{mbwayOffers.annual_desc}</p>
+                      </div>
+                      <a
+                        href={`https://wa.me/${mbwayDigits}?text=${encodeURIComponent(`Olá! Quero ativar o ${mbwayOffers.annual_title} (${fmtEur(mbwayOffers.annual_price)}€/ano por MB Way) no AgendarPro.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full h-12 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 transition-all"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Ativar Anual por MB Way
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <p className="text-center text-sm text-slate-500 mt-16 font-medium">{t("plansNote")}</p>
             </div>
