@@ -308,7 +308,7 @@ export function OfertaExclusivaForm() {
               </span>
             ) : (
               <>
-                <Sparkles className="h-5 w-5" /> QUERO 60 DIAS GRÁTIS AGORA <ArrowRight className="h-5 w-5" />
+                <Sparkles className="h-5 w-5" /> QUERO 14 DIAS GRÁTIS AGORA <ArrowRight className="h-5 w-5" />
               </>
             )}
           </Button>
