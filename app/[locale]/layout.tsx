@@ -31,6 +31,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  viewportFit: 'cover',
   themeColor: '#0D9488',
 }
 
@@ -55,15 +56,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     icons: {
       icon: [
-        { url: '/favicon.png?v=3', type: 'image/png', sizes: '32x32' },
-        { url: '/favicon.png?v=3', type: 'image/png', sizes: '192x192' },
+        { url: '/favicon.png?v=4', type: 'image/png', sizes: '32x32' },
+        { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
+        { url: '/icons/icon-512.png', type: 'image/png', sizes: '512x512' },
       ],
-      apple: '/favicon.png?v=3',
-      shortcut: '/favicon.png?v=3',
+      apple: '/icons/apple-touch-icon.png',
+      shortcut: '/favicon.png?v=4',
     },
     appleWebApp: {
       capable: true,
-      statusBarStyle: 'default',
+      statusBarStyle: 'black-translucent',
       title: 'AgendarPro',
     },
   }

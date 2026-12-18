@@ -49,7 +49,14 @@ const formSchema = z.object({
   phone: z.string().min(9, "Telemóvel inválido (mínimo 9 dígitos)."),
 })
 
-export function OfertaExclusivaForm() {
+export interface OfertaInitialLead {
+  salonName?: string
+  phone?: string
+  email?: string
+  address?: string
+}
+
+export function OfertaExclusivaForm({ initialLead }: { initialLead?: OfertaInitialLead }) {
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [userEmail, setUserEmail] = useState("")
@@ -58,11 +65,11 @@ export function OfertaExclusivaForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
-      salonName: "",
-      email: "",
+      salonName: initialLead?.salonName || "",
+      email: initialLead?.email || "",
       password: "",
       country: "PT",
-      phone: "",
+      phone: initialLead?.phone || "",
     }
   })
 
@@ -71,7 +78,7 @@ export function OfertaExclusivaForm() {
     try {
       const result = await signUpWithDetails({
         ...values,
-        address: "",
+        address: initialLead?.address || "",
         nif: "",
         plan: "premium"
       })

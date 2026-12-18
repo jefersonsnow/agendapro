@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import prisma from "@/lib/prisma"
 import { OfertaExclusivaForm } from "@/components/oferta-exclusiva-form"
 import { routing } from "@/i18n/routing"
 import { buildLocalizedAlternates } from "@/lib/seo"
@@ -27,7 +28,31 @@ export async function generateMetadata({
   }
 }
 
-export default function OfertaExclusivaPage() {
+export default async function OfertaExclusivaPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ lead?: string }>
+}) {
+  const resolvedSearchParams = searchParams ? await searchParams : {}
+  const leadSlug = resolvedSearchParams?.lead?.trim()
+
+  let initialLead: { salonName?: string; phone?: string; email?: string; address?: string } | undefined
+  if (leadSlug) {
+    const lead = await prisma.lead.findUnique({
+      where: { slug: leadSlug },
+      select: { name: true, phone: true, email: true, address: true },
+    }).catch(() => null)
+
+    if (lead) {
+      initialLead = {
+        salonName: lead.name || "",
+        phone: lead.phone || "",
+        email: lead.email || "",
+        address: lead.address || "",
+      }
+    }
+  }
+
   return (
     <div className="theme-magenta min-h-screen bg-background text-foreground overflow-hidden selection:bg-primary/30">
       
@@ -62,7 +87,7 @@ export default function OfertaExclusivaPage() {
         <section className="pt-8 pb-16 lg:pt-16 lg:pb-24">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto">
-              <OfertaExclusivaForm />
+              <OfertaExclusivaForm initialLead={initialLead} />
             </div>
           </div>
         </section>

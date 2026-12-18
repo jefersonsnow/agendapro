@@ -320,14 +320,14 @@ export default async function LeadPage({ params }: { params: Promise<Params> | P
                 <p className="text-xs text-muted-foreground leading-relaxed font-medium">
                   Esta ficha usa informações públicas para facilitar a busca por {lead.name}. Este estabelecimento ainda não possui ligação direta com a plataforma.{" "}
                   <span className="text-foreground font-bold">
-                    Ative o AgendarPro com 14 dias grátis no Plano Premium e comece a receber marcações online 24/7.
+                    Ative o AgendarPro com 14 dias grátis no Plano Completo e comece a receber marcações online 24/7.
                   </span>
                 </p>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <Button asChild className="h-12 px-6 rounded-xl font-black uppercase tracking-widest text-xs shadow-lg shadow-primary/20">
-                <Link href={localizedPath("/oferta-exclusiva", locale)}>
+                <Link href={`${localizedPath("/oferta-exclusiva", locale)}?lead=${encodeURIComponent(lead.slug)}`}>
                   Ativar 14 Dias Grátis
                   <ChevronRight className="ml-1.5 h-4 w-4" />
                 </Link>

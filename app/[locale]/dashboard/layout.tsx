@@ -30,6 +30,7 @@ import { useTranslations } from "next-intl"
 import TrialStatusBanner from "@/components/trial-status-banner"
 import ProfileDialog from "@/components/profile-dialog"
 import AutoRefresh from "@/components/auto-refresh"
+import PwaInstallPrompt from "@/components/pwa-install-prompt"
 
 export default function DashboardLayout({
   children,
@@ -108,6 +109,14 @@ export default function DashboardLayout({
     // Profissional regular vê apenas Início e Agenda
     return false
   })
+
+  const normalizedPath = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), "") || "/"
+  const isNavActive = (href: string) => {
+    if (href === "/dashboard") return normalizedPath === "/dashboard"
+    return normalizedPath === href || normalizedPath.startsWith(`${href}/`)
+  }
+
+  const mobileBottomNav = filteredNavigation.slice(0, 4)
 
   const handleLogout = () => {
     const callbackUrl = user.salonSlug 
@@ -189,11 +198,11 @@ export default function DashboardLayout({
         </div>
         <nav className="flex flex-col gap-1 p-4">
           {filteredNavigation.map((item) => {
-            const isActive = pathname === item.href
+            const isActive = isNavActive(item.href)
             return (
               <Link
                 key={item.name}
-                href={item.href}
+                href={`/${locale}${item.href}`}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
@@ -266,11 +275,11 @@ export default function DashboardLayout({
         </div>
         <nav className="flex-1 flex flex-col gap-1 p-4 overflow-y-auto">
           {filteredNavigation.map((item) => {
-            const isActive = pathname === item.href
+            const isActive = isNavActive(item.href)
             return (
               <Link
                 key={item.name}
-                href={item.href}
+                href={`/${locale}${item.href}`}
                 title={collapsed ? item.name : ""}
                 className={cn(
                   "flex items-center rounded-lg transition-colors whitespace-nowrap",
@@ -340,25 +349,85 @@ export default function DashboardLayout({
         collapsed ? "lg:pl-20" : "lg:pl-64" // Padding only on Desktop (>= 1024px)
       )}>
         {/* Mobile Header (Only < 1024px) */}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-card px-4 lg:hidden">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(true)}
-            className="text-foreground"
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b bg-card/95 backdrop-blur-md px-3 lg:hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(true)}
+              className="text-foreground h-9 w-9 rounded-xl shrink-0"
+              aria-label="Abrir menu"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <Link href={`/${locale}/dashboard`} className="flex items-center gap-2 min-w-0">
+              <div className="h-7 w-7 shrink-0 rounded-lg overflow-hidden shadow-sm">
+                <img src="/icons/icon-192.png" alt="AgendarPro" className="w-full h-full object-cover" />
+              </div>
+              <span className="font-black text-sm tracking-tight uppercase truncate text-foreground">AgendarPro</span>
+            </Link>
+          </div>
+          <button
+            onClick={() => setProfileOpen(true)}
+            className="h-8 w-8 rounded-xl bg-primary text-primary-foreground font-black text-xs flex items-center justify-center shrink-0 overflow-hidden shadow-sm"
+            aria-label="Perfil"
           >
-            <Menu className="h-5 w-5" />
-          </Button>
-          <div className="flex-1" />
+            {user.image ? (
+              <img src={user.image} alt={user.name} className="h-full w-full object-cover" />
+            ) : (
+              (user.name?.charAt(0) || "A").toUpperCase()
+            )}
+          </button>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-2 lg:p-4 bg-background text-foreground transition-colors duration-500">
+        <main className="flex-1 p-2 pb-24 lg:p-4 lg:pb-6 bg-background text-foreground transition-colors duration-500">
           <AutoRefresh interval={120000} />
+          <PwaInstallPrompt />
           <TrialStatusBanner plan={user.plan} trialEndsAt={(user as any).trialEndsAt} />
           {children}
           <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} />
         </main>
+
+        {/* Mobile App Bottom Navigation Bar (< 1024px) */}
+        <nav
+          aria-label="Navegação rápida mobile"
+          className="fixed bottom-0 inset-x-0 z-30 lg:hidden border-t bg-card/95 backdrop-blur-xl shadow-[0_-4px_20px_rgba(0,0,0,0.08)] pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
+            {mobileBottomNav.map((item) => {
+              const isActive = isNavActive(item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={`/${locale}${item.href}`}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1 rounded-xl mx-0.5 my-1.5 transition-all",
+                    isActive
+                      ? "text-primary bg-primary/10 font-bold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <item.icon className={cn("h-5 w-5", isActive && "scale-105")} />
+                  <span className="text-[10px] leading-none truncate max-w-[64px]">{item.name}</span>
+                </Link>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 rounded-xl mx-0.5 my-1.5 transition-all",
+                sidebarOpen
+                  ? "text-primary bg-primary/10 font-bold"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Menu className="h-5 w-5" />
+              <span className="text-[10px] leading-none">Mais</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   )

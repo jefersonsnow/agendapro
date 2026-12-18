@@ -247,6 +247,46 @@ export default function AgendaPage() {
     is_break: false,
   })
   const [now, setNow] = useState(new Date())
+  const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({})
+  const [showRemindersBar, setShowRemindersBar] = useState(false)
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("agendarpro_wa_reminded")
+      if (saved) setRemindedIds(JSON.parse(saved))
+    } catch {}
+  }, [])
+
+  const markAsReminded = (aptId: string) => {
+    setRemindedIds((prev) => {
+      const next = { ...prev, [aptId]: true }
+      try {
+        localStorage.setItem("agendarpro_wa_reminded", JSON.stringify(next))
+      } catch {}
+      return next
+    })
+  }
+
+  const buildWhatsAppLink = (phoneRaw: string | null | undefined, clientName: string, serviceName: string, dateLabel: string, timeLabel: string, staffName?: string | null) => {
+    const digits = String(phoneRaw || "").replace(/\D/g, "")
+    if (!digits) return null
+    const waPhone = digits.length === 9 ? `351${digits}` : digits
+    const msg = `Olá ${clientName}! Lembrete do seu agendamento de ${serviceName} no dia ${dateLabel} às ${timeLabel}${staffName ? ` com ${staffName}` : ""}. Caso precise reagendar, avise-nos por aqui. Até breve!`
+    return `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+  }
+
+  const upcomingReminders = appointments.filter((apt) => {
+    if (apt.is_break || apt.status === "cancelled" || apt.status === "completed") return false
+    const phone = apt.client?.phone || clients.find((c) => c.id === apt.client_id)?.phone
+    if (!phone || !String(phone).replace(/\D/g, "")) return false
+    const start = new Date(apt.starts_at)
+    const todayStart = new Date()
+    todayStart.setHours(0, 0, 0, 0)
+    const tomorrowEnd = new Date(todayStart)
+    tomorrowEnd.setDate(tomorrowEnd.getDate() + 2)
+    return start >= todayStart && start < tomorrowEnd
+  })
+  const pendingRemindersCount = upcomingReminders.filter((apt) => !remindedIds[apt.id]).length
 
   // const supabase = createClient() // Removido
 
@@ -745,6 +785,93 @@ export default function AgendaPage() {
           </Button>
         </div>
       </div>
+
+      {/* Barra Inteligente de Lembretes WhatsApp (Hoje e Amanhã) */}
+      {upcomingReminders.length > 0 && (
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <MessageCircle className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">
+                  Lembretes WhatsApp (Hoje e Amanhã)
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {pendingRemindersCount > 0
+                    ? `${pendingRemindersCount} cliente${pendingRemindersCount === 1 ? "" : "s"} por lembrar — clique para abrir o WhatsApp com a mensagem pronta.`
+                    : `Todos os ${upcomingReminders.length} lembretes de hoje e amanhã já foram enviados!`}
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant={showRemindersBar ? "outline" : "default"}
+              onClick={() => setShowRemindersBar((v) => !v)}
+              className={cn(
+                "rounded-xl h-9 text-xs font-bold",
+                !showRemindersBar && "bg-emerald-600 hover:bg-emerald-500 text-white"
+              )}
+            >
+              {showRemindersBar ? "Fechar lista" : `Ver fila (${upcomingReminders.length})`}
+            </Button>
+          </div>
+
+          {showRemindersBar && (
+            <div className="mt-3 pt-3 border-t border-emerald-500/15 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {upcomingReminders.map((apt) => {
+                const start = new Date(apt.starts_at)
+                const dateLabel = start.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric" })
+                const timeLabel = start.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })
+                const clientObj = apt.client || clients.find((c) => c.id === apt.client_id)
+                const waUrl = buildWhatsAppLink(
+                  clientObj?.phone,
+                  clientObj?.name || "cliente",
+                  apt.service?.name || "serviço",
+                  dateLabel,
+                  timeLabel,
+                  apt.staff?.name
+                )
+                const isSent = Boolean(remindedIds[apt.id])
+                if (!waUrl) return null
+                return (
+                  <div
+                    key={apt.id}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-xl border bg-background p-2.5",
+                      isSent && "opacity-75 border-emerald-500/30"
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold truncate text-foreground">{clientObj?.name || "Cliente"}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {dateLabel} · {timeLabel} · {apt.service?.name || "Serviço"}
+                      </p>
+                    </div>
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => markAsReminded(apt.id)}
+                      className={cn(
+                        "shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 h-8 text-[11px] font-bold transition-all",
+                        isSent
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25"
+                          : "bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs"
+                      )}
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      {isSent ? "Enviado ✓" : "Enviar"}
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="sm:hidden flex flex-col gap-3">
          <div className="flex items-center justify-between">
@@ -1562,24 +1689,34 @@ export default function AgendaPage() {
                 <div className="flex flex-col gap-2 pt-4">
                   {selectedAppointment && !selectedAppointment.is_break && (() => {
                     const clientObj = clients.find((c) => c.id === formData.client_id) || selectedAppointment.client
-                    const rawPhone = (clientObj as any)?.phone || ""
-                    const digits = String(rawPhone).replace(/\D/g, "")
-                    if (!digits) return null
-                    const waPhone = digits.length === 9 ? `351${digits}` : digits
                     const srvObj = services.find((s) => s.id === formData.service_id) || selectedAppointment.service
                     const stfObj = staff.find((s) => s.id === formData.staff_id) || selectedAppointment.staff
                     const dtLabel = formData.date ? formData.date.split("-").reverse().join("/") : ""
-                    const msg = `Olá ${(clientObj as any)?.name || ""}! Lembrete do seu agendamento de ${srvObj?.name || "serviço"} no dia ${dtLabel} às ${formData.time}${stfObj?.name ? ` com ${stfObj.name}` : ""}. Caso precise reagendar, avise-nos por aqui. Até breve!`
-                    const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+                    const waUrl = buildWhatsAppLink(
+                      (clientObj as any)?.phone,
+                      (clientObj as any)?.name || "cliente",
+                      srvObj?.name || "serviço",
+                      dtLabel,
+                      formData.time,
+                      stfObj?.name
+                    )
+                    if (!waUrl) return null
+                    const isSent = Boolean(remindedIds[selectedAppointment.id])
                     return (
                       <a
                         href={waUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all"
+                        onClick={() => markAsReminded(selectedAppointment.id)}
+                        className={cn(
+                          "w-full h-11 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all",
+                          isSent
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25"
+                            : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20"
+                        )}
                       >
                         <MessageCircle className="h-4 w-4" />
-                        Enviar Lembrete WhatsApp
+                        {isSent ? "Lembrete Enviado ✓ (Enviar novamente)" : "Enviar Lembrete WhatsApp"}
                       </a>
                     )
                   })()}

@@ -25,6 +25,7 @@ import PlanLimitBanner from "@/components/plan-limit-banner"
 import ProfessionalStatsView from "@/components/professional-stats-view"
 import QRCodeModal from "@/components/qr-code-modal"
 import AnnouncementsBanner from "@/components/announcements-banner"
+import OnboardingChecklist from "@/components/onboarding-checklist"
 import { isFeatureAllowed } from "@/lib/plan-utils"
 
 import { Zap } from "lucide-react"
@@ -266,6 +267,8 @@ export default async function DashboardPage({
     commissionAppointments,
     staffServicesData,
     todayAppointmentsList,
+    activeServicesCount,
+    activeStaffCount,
   ] = await Promise.all([
     prisma.client.count({
       where: { salon_id: salon.id }
@@ -309,8 +312,25 @@ export default async function DashboardPage({
       },
       orderBy: { starts_at: "asc" },
       take: 5
+    }),
+    prisma.service.count({
+      where: { salon_id: salon.id, is_active: true }
+    }),
+    prisma.staff.count({
+      where: { salon_id: salon.id, is_active: true }
     })
   ])
+
+  // Verificar completude do perfil do salão para o Checklist Inteligente
+  const hasDescription = Boolean(salon.description && salon.description.trim().length >= 20)
+  const hasAddressAndPhone = Boolean(salon.address && salon.address.trim().length > 3 && salon.phone && salon.phone.trim().length >= 6)
+  const hasLogoOrCover = Boolean(salon.logo_url || salon.cover_url)
+  const workingHoursObj = salon.working_hours && typeof salon.working_hours === "object" ? (salon.working_hours as Record<string, any>) : null
+  const hasWorkingHours = Boolean(
+    workingHoursObj &&
+      Object.values(workingHoursObj).some((day: any) => day && (day.enabled === true || day.open || day.start))
+  )
+  const publicBookingUrl = `${baseUrl || "https://agendar.napp.pt"}/${salon.slug}/agendar`
 
   const filteredRevenue = Number(filteredStats._sum.price || 0)
   
@@ -378,6 +398,20 @@ export default async function DashboardPage({
 
         <DashboardFilters />
       </div>
+
+      {/* Checklist Inteligente de Primeiros Passos */}
+      <OnboardingChecklist
+        locale={locale}
+        salonName={salon.name}
+        salonSlug={salon.slug}
+        bookingUrl={publicBookingUrl}
+        hasDescription={hasDescription}
+        hasAddressAndPhone={hasAddressAndPhone}
+        hasLogoOrCover={hasLogoOrCover}
+        hasWorkingHours={hasWorkingHours}
+        servicesCount={activeServicesCount}
+        staffCount={activeStaffCount}
+      />
 
       {/* Stats Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
