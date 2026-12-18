@@ -43,7 +43,7 @@ export default async function AdminLayout({
               { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
               { icon: Building2, label: "Salões", href: "/admin/salons" },
               { icon: Megaphone, label: "Comunicados", href: "/admin/announcements" },
-              { icon: Settings, label: "Gestão de Configurações", href: "/admin/users" },
+              { icon: Settings, label: "Central Core", href: "/admin/system" },
               { icon: MessageSquare, label: "Tickets Suporte", href: "/admin/tickets" },
             ].map((item) => (
               <Link

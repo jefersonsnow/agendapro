@@ -135,8 +135,9 @@ export default function PlansPage() {
                key={plan.id} 
                className={cn(
                   "relative flex flex-col overflow-hidden transition-all duration-500 border-2 rounded-[2.5rem]",
-                  plan.featured ? "border-amber-400 bg-slate-950 text-white shadow-2xl scale-105 z-10" : "border-primary/10 hover:border-primary/30",
-                  currentPlan === plan.id && "bg-primary/5 ring-4 ring-primary/20"
+                  plan.featured ? "border-amber-400 bg-slate-950 text-white shadow-2xl z-10" : "border-primary/10 hover:border-primary/30",
+                  currentPlan === plan.id && !plan.featured && "bg-primary/5 ring-4 ring-primary/20",
+                  currentPlan === plan.id && plan.featured && "ring-4 ring-amber-400/30"
                )}
             >
                {plan.featured && (
@@ -165,8 +166,22 @@ export default function PlansPage() {
                      <CardDescription className={plan.featured ? "text-slate-400" : "text-muted-foreground"}>{plan.desc}</CardDescription>
                   </div>
                   <div className="mt-8">
-                     <span className={cn("text-5xl font-black tracking-tight italic italic", plan.featured ? "text-white" : "text-foreground")}>{plan.price}</span>
-                     <span className={cn("text-sm ml-1", plan.featured ? "text-slate-400" : "text-muted-foreground")}>/mês</span>
+                     <span className={cn("text-5xl font-black tracking-tight italic", plan.featured ? "text-white" : "text-foreground")}>{plan.price}</span>
+                     <span className={cn("text-sm ml-1", plan.featured ? "text-slate-300" : "text-muted-foreground")}>/mês</span>
+                     <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-amber-400/15 border border-amber-400/40 px-3 py-1.5 text-xs text-amber-300 font-bold">
+                        <span>Cupão Fundador:</span>
+                        <code className="bg-amber-400 text-slate-950 px-2 py-0.5 rounded font-black tracking-wider">FUNDADOR</code>
+                        <button
+                           type="button"
+                           onClick={() => {
+                              navigator.clipboard?.writeText("FUNDADOR")
+                              toast.success("Cupão FUNDADOR copiado! Cole no checkout do Stripe.")
+                           }}
+                           className="underline text-amber-200 hover:text-white ml-1"
+                        >
+                           Copiar
+                        </button>
+                     </div>
                   </div>
                </CardHeader>
 
