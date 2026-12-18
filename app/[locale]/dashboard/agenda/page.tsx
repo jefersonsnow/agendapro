@@ -50,6 +50,7 @@ import {
   Coffee,
   ChevronsUpDown,
   MessageCircle,
+  RotateCw,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslations, useLocale } from "next-intl"
@@ -249,6 +250,50 @@ export default function AgendaPage() {
   const [now, setNow] = useState(new Date())
   const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({})
   const [showRemindersBar, setShowRemindersBar] = useState(false)
+  const [isLandscapeLocked, setIsLandscapeLocked] = useState(false)
+
+  useEffect(() => {
+    return () => {
+      try {
+        if (typeof screen !== "undefined" && (screen.orientation as any)?.unlock) {
+          ;(screen.orientation as any).unlock()
+        }
+        if (typeof document !== "undefined" && document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {})
+        }
+      } catch {}
+    }
+  }, [])
+
+  const toggleLandscapeOrientation = async () => {
+    try {
+      const orientationApi = typeof screen !== "undefined" ? (screen.orientation as any) : null
+      if (!orientationApi || typeof orientationApi.lock !== "function") {
+        toast.info("Vire o telemóvel na horizontal para ver a agenda semanal completa.")
+        return
+      }
+
+      if (isLandscapeLocked) {
+        try {
+          orientationApi.unlock()
+        } catch {}
+        if (document.fullscreenElement) {
+          await document.exitFullscreen().catch(() => {})
+        }
+        setIsLandscapeLocked(false)
+        return
+      }
+
+      // Alguns navegadores Android exigem fullscreen para travar a orientação
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen().catch(() => {})
+      }
+      await orientationApi.lock("landscape")
+      setIsLandscapeLocked(true)
+    } catch {
+      toast.info("Vire o telemóvel fisicamente na horizontal (a rotação automática já está liberada).")
+    }
+  }
 
   useEffect(() => {
     try {
@@ -778,6 +823,19 @@ export default function AgendaPage() {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
+          <Button
+            type="button"
+            variant={isLandscapeLocked ? "default" : "outline"}
+            size="sm"
+            onClick={toggleLandscapeOrientation}
+            className="lg:hidden px-2.5"
+            title={isLandscapeLocked ? "Voltar para vertical" : "Rodar agenda para horizontal"}
+          >
+            <RotateCw className={cn("h-4 w-4", isLandscapeLocked && "rotate-90 transition-transform")} />
+            <span className="ml-1.5 hidden sm:inline text-xs font-bold">
+              {isLandscapeLocked ? "Vertical" : "Rodar"}
+            </span>
+          </Button>
           <Button size="sm" onClick={() => openCreateDialog()}>
             <Plus className="h-4 w-4 mr-1 sm:mr-2" />
             <span className="hidden xs:inline">{t("newAppointment")}</span>

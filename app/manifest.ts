@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/pt/dashboard',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait',
+    orientation: 'any',
     background_color: '#09090b',
     theme_color: '#0D9488',
     categories: ['business', 'productivity', 'lifestyle'],
